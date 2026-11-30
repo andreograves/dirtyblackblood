@@ -255,6 +255,33 @@ body:has(.cover-page:not([hidden])){background:#ededeb}
  .immersive-copy p{font-size:22px;margin-bottom:12px}
  .immersive-enter{font-size:30px}
 }
+
+/* Splash entry links: > YES. and > WHY? side by side. */
+.immersive-actions{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px clamp(28px,3vw,48px)}
+
+/* Why page: split down the middle. The Story in black on white, About me in white on black. */
+.why{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100svh;font-family:'Amatic SC','Arial Narrow',sans-serif}
+.why-half{display:flex;flex-direction:column;min-width:0;padding-block:clamp(20px,3vw,32px) clamp(48px,8vh,96px)}
+.why-story{background:#fff;color:#0a0a0a;padding-left:max(clamp(20px,4vw,64px),env(safe-area-inset-left,0px));padding-right:clamp(20px,4vw,64px)}
+.why-about{background:#0a0a0a;color:#fff;padding-left:clamp(20px,4vw,64px);padding-right:max(clamp(20px,4vw,64px),env(safe-area-inset-right,0px))}
+.why-nav{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:48px;font:700 clamp(24px,2.2vw,32px)/1 'Amatic SC','Arial Narrow',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.why-about .why-nav{justify-content:flex-end}
+.why-nav a{text-decoration:none;padding:8px 0}
+.why-nav a:hover,.why-nav a:focus-visible{color:#c1121f}
+.why-body{flex:1;display:flex;flex-direction:column;justify-content:center;width:min(100%,34em);margin:clamp(40px,10vh,120px) auto 0}
+.why-body h2{margin:0 0 .35em;font:700 clamp(52px,6vw,96px)/.9 'Amatic SC','Arial Narrow',sans-serif;letter-spacing:.02em;text-transform:uppercase;text-wrap:balance}
+.why-body p{margin:0 0 .9em;font-size:clamp(24px,2vw,30px);line-height:1.3;letter-spacing:.02em}
+.why-body .todo{opacity:.55}
+.why-only-stacked{display:none}
+@media(max-width:800px){
+ .why{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100svh}
+ .why-half{padding-block:20px 56px}
+ .why-story{padding-right:max(20px,env(safe-area-inset-right,0px))}
+ .why-about{padding-left:max(20px,env(safe-area-inset-left,0px))}
+ .why-only-stacked{display:inline}
+ .why-about .why-nav{order:2;justify-content:space-between;margin-top:40px}
+ .why-body{margin-top:28px}
+}
 </style>
 <!-- Visitor stats (GoatCounter, dirtyblackblood). Counts only on the live domain, and counts each view change as its own page. -->
 <script>
@@ -307,9 +334,35 @@ body:has(.cover-page:not([hidden])){background:#ededeb}
     <p><strong>DIRTY:</strong> RAW, UNFILTERED, &amp; REAL. OF THE STREET.</p>
     <p><strong>BLACK:</strong> STARK, GRAVE, &amp; TRUTHFUL. OF THE PEOPLE.</p>
     <p><strong class="blood">BLOOD:</strong> COMMUNITY, LIFE, &amp; SOUL. OF THE CULTURE.</p>
-    <a class="immersive-enter" href="#contact-sheet">&gt; YES.</a>
+    <div class="immersive-actions">
+      <a class="immersive-enter" href="#contact-sheet">&gt; YES.</a>
+      <a class="immersive-enter" href="#why">&gt; WHY?</a>
+    </div>
   </section>
 </main>
+
+<div class="why" id="why-view" hidden>
+  <section class="why-half why-story" aria-labelledby="why-story-title">
+    <nav class="why-nav" aria-label="Site">
+      <a href="#">&lt; Home</a>
+      <a class="why-only-stacked" href="#contact-sheet">Contact sheet &gt;</a>
+    </nav>
+    <div class="why-body">
+      <h2 id="why-story-title">The Story</h2>
+      <p class="todo">[The story of Dirty | Black | Blood goes here.]</p>
+    </div>
+  </section>
+  <section class="why-half why-about" aria-labelledby="why-about-title">
+    <nav class="why-nav" aria-label="Site">
+      <a class="why-only-stacked" href="#">&lt; Home</a>
+      <a href="#contact-sheet">Contact sheet &gt;</a>
+    </nav>
+    <div class="why-body">
+      <h2 id="why-about-title">About Me</h2>
+      <p class="todo">[About André O. Graves goes here.]</p>
+    </div>
+  </section>
+</div>
 
 <div class="wrap" id="sheet-view" hidden>
   <header class="topbar"><a href="#" aria-label="Back to the splash page">Dirty <b>|</b> Black <b>|</b> <span class="blood">Blood</span></a></header>
@@ -354,7 +407,7 @@ function render(){const n=per(), strips=[];
   sheet.dataset.n=n;}
 render(); addEventListener('resize',()=>{if(+sheet.dataset.n!==per())render();});
 document.getElementById('count').textContent=`${PHOTOS.length} frames`;
-const splash=document.getElementById('splash'), view=document.getElementById('sheet-view');
+const splash=document.getElementById('splash'), view=document.getElementById('sheet-view'), why=document.getElementById('why-view');
 let sheetOpen=false;
 function shufflePhotos(){
   for(let i=PHOTOS.length-1;i>0;i--){
@@ -362,11 +415,14 @@ function shufflePhotos(){
     [PHOTOS[i],PHOTOS[j]]=[PHOTOS[j],PHOTOS[i]];
   }
 }
+const TITLES={'#contact-sheet':'Contact sheet | Dirty | Black | Blood','#why':'Why | Dirty | Black | Blood'};
 function route(){
-  const onSheet=location.hash==='#contact-sheet';
+  const h=location.hash, onSheet=h==='#contact-sheet', onWhy=h==='#why';
   if(onSheet&&!sheetOpen){shufflePhotos();render();}
   sheetOpen=onSheet;
-  splash.hidden=onSheet; view.hidden=!onSheet; scrollTo(0,0);
+  splash.hidden=onSheet||onWhy; view.hidden=!onSheet; why.hidden=!onWhy;
+  document.title=TITLES[h]||'Dirty | Black | Blood';
+  scrollTo(0,0);
 }
 route(); addEventListener('hashchange',route);
 
